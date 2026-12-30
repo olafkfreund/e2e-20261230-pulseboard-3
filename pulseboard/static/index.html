@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulseboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Pulseboard</h1>
+    <p class="updated" id="updated" aria-live="polite">Loading…</p>
+  </header>
+
+  <main>
+    <div id="error" class="error" role="alert" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="error-close" class="link" aria-label="Dismiss message">×</button>
+    </div>
+
+    <section class="summary" id="summary" aria-label="Summary">
+      <div class="tile"><span class="num" data-key="total">–</span><span class="label">Total</span></div>
+      <div class="tile up"><span class="num" data-key="up">–</span><span class="label">Up</span></div>
+      <div class="tile down"><span class="num" data-key="down">–</span><span class="label">Down</span></div>
+      <div class="tile unknown"><span class="num" data-key="unknown">–</span><span class="label">Unknown</span></div>
+      <div class="tile paused"><span class="num" data-key="paused">–</span><span class="label">Paused</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Add a monitor</h2>
+      <form id="add-form" class="add-form" novalidate>
+        <label>Name
+          <input name="name" type="text" required maxlength="200" placeholder="API server">
+        </label>
+        <label class="wide">URL
+          <input name="url" type="text" required placeholder="https://example.internal/health">
+        </label>
+        <label>Interval (s)
+          <input name="interval_seconds" type="number" min="1" max="3600" value="60">
+        </label>
+        <label>Timeout (s)
+          <input name="timeout_seconds" type="number" min="1" max="30" value="5">
+        </label>
+        <button type="submit" id="add-button">Add monitor</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Monitors</h2>
+      <table class="monitors">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Name</th>
+            <th>URL</th>
+            <th>Interval</th>
+            <th>Last checked</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="monitor-rows"></tbody>
+      </table>
+      <p id="no-monitors" class="empty" hidden>No monitors yet. Add one above.</p>
+    </section>
+
+    <section class="card">
+      <h2>Open incidents</h2>
+      <ul id="incident-list" class="incidents"></ul>
+      <p id="no-incidents" class="empty" hidden>No open incidents.</p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

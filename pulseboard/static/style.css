@@ -1,0 +1,158 @@
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1d2330;
+  --muted: #667085;
+  --border: #dde1e7;
+  --up: #1f9d55;
+  --down: #d64545;
+  --unknown: #8a94a6;
+  --paused: #c08a1e;
+  --accent: #2f6fde;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: var(--text);
+  color: #fff;
+}
+.topbar h1 { margin: 0; font-size: 1.4rem; }
+.updated { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+.card h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+
+.error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: #fdecec;
+  border: 1px solid var(--down);
+  color: #8b1d1d;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  margin-top: 1rem;
+  white-space: pre-wrap;
+}
+.error[hidden] { display: none; }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--text);
+  border-radius: 8px;
+  padding: 0.75rem;
+  text-align: center;
+}
+.tile.up { border-top-color: var(--up); }
+.tile.down { border-top-color: var(--down); }
+.tile.unknown { border-top-color: var(--unknown); }
+.tile.paused { border-top-color: var(--paused); }
+.tile .num { display: block; font-size: 1.6rem; font-weight: 600; }
+.tile .label { color: var(--muted); font-size: 0.85rem; }
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr 2fr 0.7fr 0.7fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+.add-form label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); gap: 0.25rem; }
+.add-form input {
+  font: inherit;
+  color: var(--text);
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.secondary { background: #fff; color: var(--accent); }
+button.danger { background: #fff; color: var(--down); border-color: var(--down); }
+button.small { padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+button.link { background: none; border: none; color: inherit; font-size: 1.2rem; padding: 0 0.25rem; }
+
+table.monitors { width: 100%; border-collapse: collapse; }
+.monitors th, .monitors td {
+  text-align: left;
+  padding: 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.monitors th { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.monitors td.url { word-break: break-all; color: var(--muted); font-size: 0.9rem; }
+.monitors td.name { font-weight: 600; word-break: break-word; }
+.actions-col, td.actions { white-space: nowrap; text-align: right; }
+td.actions button + button { margin-left: 0.4rem; }
+
+.badge {
+  display: inline-block;
+  min-width: 4.5rem;
+  text-align: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--unknown);
+}
+.badge.up { background: var(--up); }
+.badge.down { background: var(--down); }
+.badge.paused { background: var(--paused); }
+
+.incidents { list-style: none; margin: 0; padding: 0; }
+.incidents li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.incidents li:last-child { border-bottom: none; }
+.incidents .name { font-weight: 600; color: var(--down); }
+.incidents .since { color: var(--muted); }
+
+.empty { color: var(--muted); margin: 0.5rem 0 0; }
+
+@media (max-width: 760px) {
+  .summary { grid-template-columns: repeat(3, 1fr); }
+  .add-form { grid-template-columns: 1fr; }
+  .monitors th:nth-child(3), .monitors td:nth-child(3),
+  .monitors th:nth-child(4), .monitors td:nth-child(4) { display: none; }
+}
