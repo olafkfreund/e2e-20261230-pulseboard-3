@@ -11,7 +11,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 from pulseboard.timeutil import now_str
 
@@ -128,13 +128,13 @@ class Store:
                 self._conn.close()
                 self._closed = True
 
-    def __enter__(self) -> "Store":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
         self.close()
 
-    def _transaction(self) -> "_Tx":
+    def _transaction(self) -> _Tx:
         return _Tx(self._conn, self._lock)
 
     # -- monitors --------------------------------------------------------

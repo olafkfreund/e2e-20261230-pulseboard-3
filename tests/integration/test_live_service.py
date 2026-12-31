@@ -18,6 +18,7 @@ import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Self
 
 import httpx
 import pytest
@@ -49,13 +50,13 @@ class LiveService:
         except OSError:
             return ""
 
-    def start(self) -> "LiveService":
+    def start(self) -> LiveService:
         cmd = [sys.executable, "-m", "pulseboard", "--port", str(self.port), "--db", str(self.db_path)]
         if self.host is not None:
             cmd[3:3] = ["--host", self.host]
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(REPO_ROOT), env.get("PYTHONPATH")]))
-        self._log = open(self.log_path, "ab")
+        self._log = open(self.log_path, "ab")  # noqa: SIM115 - closed in stop()
         self._process = subprocess.Popen(
             cmd, cwd=REPO_ROOT, env=env, stdout=self._log, stderr=subprocess.STDOUT
         )
@@ -87,7 +88,7 @@ class LiveService:
             self._log.close()
             self._log = None
 
-    def __enter__(self) -> "LiveService":
+    def __enter__(self) -> Self:
         return self.start()
 
     def __exit__(self, *exc_info: object) -> None:
@@ -124,12 +125,12 @@ class LiveService:
 
 
 class _FlipHandler(BaseHTTPRequestHandler):
-    server: "FlipServer"
+    server: FlipServer
 
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: object) -> None:
         return
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         status = self.server.next_status()
         try:
             self.send_response(status)
@@ -174,7 +175,7 @@ class FlipServer(ThreadingHTTPServer):
     def url(self) -> str:
         return f"http://127.0.0.1:{self.server_address[1]}/"
 
-    def __enter__(self) -> "FlipServer":
+    def __enter__(self) -> Self:
         self._thread.start()
         return self
 

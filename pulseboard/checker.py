@@ -85,7 +85,7 @@ async def check_url(
         raise
     except Exception as exc:  # noqa: BLE001 - a check must never raise
         error = _describe_error(exc, timeout_seconds)
-    duration_ms = max(0, int(round((time.monotonic() - started) * 1000)))
+    duration_ms = max(0, round((time.monotonic() - started) * 1000))
 
     if status_code is not None and not is_ok_status(status_code):
         error = f"unexpected status {status_code}"

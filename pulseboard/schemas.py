@@ -33,7 +33,7 @@ class MonitorCreate(BaseModel):
         try:
             parts = urlsplit(value)
             hostname = parts.hostname
-            parts.port  # raises ValueError for an invalid port
+            _ = parts.port  # raises ValueError for an invalid port
         except ValueError as exc:
             raise ValueError("url is not a valid address") from exc
         if parts.scheme.lower() not in ("http", "https") or not hostname:
