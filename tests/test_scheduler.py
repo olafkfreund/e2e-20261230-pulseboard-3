@@ -231,3 +231,21 @@ def test_start_twice_and_wake_before_start(store):
 def test_invalid_tick_rejected(store):
     with pytest.raises(ValueError):
         Scheduler(store, tick_seconds=0)
+
+
+def test_pause_and_resume_between_ticks_with_forget_checks_again(target, store):
+    async def scenario():
+        m = store.create_monitor("A", target.url("/ok"), interval_seconds=3600)
+        # A long tick: the loop never sees the paused state in between.
+        async with Scheduler(store, tick_seconds=5) as scheduler:
+            assert await wait_for(lambda: target.hit_count("/ok") >= 1, timeout=2)
+            store.set_paused(m["id"], True)
+            scheduler.forget(m["id"])
+            store.set_paused(m["id"], False)
+            scheduler.forget(m["id"])
+            resumed = time.monotonic()
+            scheduler.wake()
+            assert await wait_for(lambda: target.hit_count("/ok") >= 2, timeout=2)
+            assert target.hits("/ok")[-1] - resumed < 2
+
+    run(scenario())

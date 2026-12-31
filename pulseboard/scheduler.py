@@ -10,7 +10,9 @@ reads the monitors from the store and starts a check for each one that is due:
 Each check runs in its own task, so a slow address never delays the checks of
 other monitors. A monitor never has two checks in flight at the same time.
 Paused and deleted monitors are forgotten, so resuming a monitor makes it due
-right away. :meth:`Scheduler.wake` lets callers (e.g. the API after a create
+right away. Because a pause and resume can both happen between two ticks,
+callers that change the paused flag should also call :meth:`Scheduler.forget`.
+:meth:`Scheduler.wake` lets callers (e.g. the API after a create
 or resume) skip the wait until the next tick.
 """
 
@@ -101,6 +103,15 @@ class Scheduler:
         """Look for due monitors now instead of at the next tick."""
         if self._wake_event is not None:
             self._wake_event.set()
+
+    def forget(self, monitor_id: int) -> None:
+        """Drop the schedule of a monitor so that it is due at the next tick.
+
+        Call this after pausing or resuming a monitor: a pause followed by a
+        resume within one tick is otherwise never seen by the loop, and the
+        monitor would keep waiting for its old ``interval_seconds``.
+        """
+        self._next_due.pop(monitor_id, None)
 
     # -- loop ------------------------------------------------------------
 

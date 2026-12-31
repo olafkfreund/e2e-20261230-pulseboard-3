@@ -283,3 +283,21 @@ def test_scheduler_checks_new_monitor_within_two_seconds(db_path):
             checks = c.get(f"/api/monitors/{m['id']}/checks").json()
             assert checks and checks[0]["ok"] is True
             assert c.get(f"/api/monitors/{m['id']}").json()["state"] == "up"
+
+
+def test_pause_then_resume_within_one_tick_checks_again(db_path):
+    with TargetServer() as target:
+        # A tick far longer than the test: only wake()/forget() can trigger checks.
+        app = create_app(db_path, tick_seconds=30)
+        with TestClient(app) as c:
+            m = make(c, url=target.url("/ok"), interval_seconds=3600)
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline and target.hit_count("/ok") < 1:
+                time.sleep(0.05)
+            assert target.hit_count("/ok") == 1
+            assert c.post(f"/api/monitors/{m['id']}/pause").status_code == 200
+            resumed = time.monotonic()
+            assert c.post(f"/api/monitors/{m['id']}/resume").status_code == 200
+            while time.monotonic() < resumed + 2 and target.hit_count("/ok") < 2:
+                time.sleep(0.05)
+            assert target.hit_count("/ok") == 2

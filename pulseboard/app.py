@@ -110,6 +110,9 @@ def create_app(
     def wake(request: Request) -> None:
         request.app.state.scheduler.wake()
 
+    def forget(request: Request, monitor_id: int) -> None:
+        request.app.state.scheduler.forget(monitor_id)
+
     def require_monitor(store: Store, monitor_id: int) -> dict[str, Any]:
         monitor = store.get_monitor(monitor_id)
         if monitor is None:
@@ -167,6 +170,7 @@ def create_app(
         monitor = store_of(request).set_paused(monitor_id, True)
         if monitor is None:
             raise HTTPException(status_code=404, detail=f"Monitor {monitor_id} not found")
+        forget(request, monitor_id)
         return monitor
 
     @app.post("/api/monitors/{monitor_id}/resume", response_model=MonitorOut)
@@ -174,6 +178,7 @@ def create_app(
         monitor = store_of(request).set_paused(monitor_id, False)
         if monitor is None:
             raise HTTPException(status_code=404, detail=f"Monitor {monitor_id} not found")
+        forget(request, monitor_id)
         wake(request)
         return monitor
 
